@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Temporal HERMES Console</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><path d="M16 3 5 9l11 6 11-6-11-6Z"/><path d="M5 14l11 6 11-6"/><path d="M9 20l7 4 7-4"/><path d="M16 15v11"/></svg>
+        </span>
+        <span>Temporal HERMES Console</span>
+      </div>
+      <nav class="topnav" aria-label="Console">
+        <button class="icon-action" id="refreshStatus" type="button" title="Refresh status">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v6h-6"/></svg>
+          Status
+        </button>
+        <button class="icon-action" id="copyResult" type="button" title="Copy result">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy
+        </button>
+      </nav>
+    </header>
+
+    <main class="console-shell">
+      <aside class="rail" aria-label="Configuration">
+        <section class="panel-block">
+          <h2>Configuration</h2>
+          <label>
+            <span>Temporal Address</span>
+            <input id="temporalAddress" value="localhost:7233" autocomplete="off" />
+          </label>
+          <label>
+            <span>Namespace</span>
+            <input id="namespace" value="default" autocomplete="off" />
+          </label>
+          <label>
+            <span>Task Queue</span>
+            <input id="taskQueue" value="hermes-agent-task-queue" autocomplete="off" />
+          </label>
+        </section>
+
+        <section class="panel-block">
+          <h2>Provider</h2>
+          <div class="segmented compact" role="tablist" aria-label="Provider">
+            <button class="selected" type="button" data-provider="openai">OpenAI</button>
+            <button type="button" data-provider="deepseek">DeepSeek</button>
+          </div>
+          <label>
+            <span>Reasoning Model</span>
+            <input id="reasoningModel" value="gpt-5.4-mini" autocomplete="off" />
+          </label>
+          <label>
+            <span>Auxiliary Model</span>
+            <input id="auxiliaryModel" value="gpt-5.4-mini" autocomplete="off" />
+          </label>
+          <label>
+            <span>Reasoning Effort</span>
+            <select id="reasoningEffort">
+              <option>low</option>
+              <option selected>medium</option>
+              <option>high</option>
+              <option>xhigh</option>
+            </select>
+          </label>
+          <label class="toggle-row">
+            <span>Dry Run</span>
+            <input id="dryRun" type="checkbox" checked />
+          </label>
+        </section>
+
+        <section class="panel-block">
+          <h2>System Status</h2>
+          <dl class="status-list">
+            <div><dt>Temporal</dt><dd id="temporalStatus" class="chip neutral">Checking</dd></div>
+            <div><dt>Worker</dt><dd id="workerStatus" class="chip neutral">Checking</dd></div>
+            <div><dt>Lean</dt><dd id="leanStatus" class="chip neutral">Checking</dd></div>
+            <div><dt>OpenAI Key</dt><dd id="openaiStatus" class="chip neutral">Checking</dd></div>
+          </dl>
+        </section>
+      </aside>
+
+      <section class="composer" aria-label="Workflow composer">
+        <div class="section-head">
+          <h1>Workflow Composer</h1>
+          <span id="runState" class="run-state">Idle</span>
+        </div>
+        <div class="segmented workflow-tabs" role="tablist" aria-label="Workflow">
+          <button class="selected" type="button" data-workflow="verify-step">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 12 2 2 4-5"/><circle cx="12" cy="12" r="9"/></svg>
+            Verify Step
+          </button>
+          <button type="button" data-workflow="solve-problem">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16"/><path d="M8 12h8"/><path d="M6 18h12"/></svg>
+            Solve Problem
+          </button>
+          <button type="button" data-workflow="batch-verify">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+            Batch
+          </button>
+        </div>
+        <label class="prompt-label" for="promptInput">Problem / Proof Step</label>
+        <textarea id="promptInput" spellcheck="false">Prove that 2 + 2 = 4.</textarea>
+        <details class="advanced">
+          <summary>Additional Options</summary>
+          <div class="advanced-grid">
+            <label><span>Workflow Timeout</span><input id="workflowTimeout" type="number" value="1800" min="30" /></label>
+            <label><span>Activity Timeout</span><input id="activityTimeout" type="number" value="1500" min="30" /></label>
+            <label><span>Max Attempts</span><input id="maxAttempts" type="number" value="2" min="1" /></label>
+            <label><span>Agent Turns</span><input id="maxAgentTurns" type="number" value="12" min="1" /></label>
+            <label class="toggle-row"><span>Retry Live Effects</span><input id="retryLiveSideEffects" type="checkbox" /></label>
+            <label><span>OpenAI Base URL</span><input id="openaiBaseUrl" value="https://api.openai.com/v1" /></label>
+          </div>
+        </details>
+        <div class="actions">
+          <button id="runWorkflow" class="primary" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            Run Workflow
+          </button>
+          <button id="loadExample" class="secondary" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2"/><path d="M8 7h6"/><path d="M8 11h8"/></svg>
+            Example
+          </button>
+        </div>
+      </section>
+
+      <aside class="inspector" aria-label="Result inspector">
+        <section class="result-top">
+          <div>
+            <h2>Result Inspector</h2>
+            <span class="muted">Latest workflow output</span>
+          </div>
+          <span id="verdictChip" class="verdict neutral">No Result</span>
+        </section>
+        <section>
+          <h3>Feedback</h3>
+          <pre id="feedbackOutput" class="feedback">Run a workflow to populate this panel.</pre>
+        </section>
+        <section>
+          <h3>Lean Artifact</h3>
+          <pre id="leanOutput" class="codebox">/- pending -/</pre>
+        </section>
+        <section>
+          <h3>Raw Result</h3>
+          <pre id="jsonOutput" class="codebox json">{}</pre>
+        </section>
+        <section>
+          <div class="recent-head">
+            <h3>Recent Runs</h3>
+            <button id="clearRuns" type="button">Clear</button>
+          </div>
+          <ol id="recentRuns" class="runs"></ol>
+        </section>
+      </aside>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

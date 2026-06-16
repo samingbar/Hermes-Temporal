@@ -1,0 +1,12 @@
+[project]
+name = "temporal-hermes"
+version = "0.1.0"
+description = "Temporal workflows and activities for the open-source HERMES verifier agent."
+requires-python = ">=3.10"
+dependencies = [
+    "langchain-openai>=0.2.0",
+    "temporalio>=1.18.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
